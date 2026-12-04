@@ -20,6 +20,7 @@ keyword:
 author:
  -
     organization: ACE Labs
+    country: Canada
     email: contact@acechain.io
 
 normative:
