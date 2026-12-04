@@ -1,13 +1,15 @@
-# Renders the draft with kramdown-rfc and xml2rfc.
-DRAFT := draft-wang-dance-key-anchors
+LIBDIR := lib
+include $(LIBDIR)/main.mk
 
-all: $(DRAFT).txt $(DRAFT).html
-
-$(DRAFT).xml: $(DRAFT).md
-	kdrfc --xml $<
-
-$(DRAFT).txt $(DRAFT).html: $(DRAFT).xml
-	xml2rfc --text --html $<
-
-clean:
-	rm -f $(DRAFT).xml $(DRAFT).txt $(DRAFT).html
+$(LIBDIR)/main.mk:
+ifneq (,$(shell grep "path *= *$(LIBDIR)" .gitmodules 2>/dev/null))
+	git submodule sync
+	git submodule update --init
+else
+ifneq (,$(wildcard $(ID_TEMPLATE_HOME)))
+	ln -s "$(ID_TEMPLATE_HOME)" $(LIBDIR)
+else
+	git clone -q --depth 10 -b main \
+	    https://github.com/martinthomson/i-d-template $(LIBDIR)
+endif
+endif
