@@ -164,7 +164,7 @@ Owner:
   publishes the anchor.
 
 Context:
-: A label that names the purpose of a key, for example "tls-server". Keys
+: A label, carried in the "domain" field of proof records that names the purpose of a key, for example "tls-server". Keys
   of different contexts are different keys.
 
 Statement key:
@@ -192,7 +192,7 @@ Name:
 Each committed key is one leaf. Its leaf hash is
 
 ~~~
-leaf = SHA-256(0x00 || "KEY-ANCHOR-LEAF-V1" || F(alg) || F(context)
+leaf = SHA-256(0x00 || "ACE-ANCHOR-LEAF-V1" || F(alg) || F(context)
                || BE64(index) || F(pk))
 ~~~
 
@@ -208,9 +208,10 @@ The owner chooses which keys to commit. It SHOULD commit several indices
 per algorithm, so that routine rotation does not need a statement. The last
 leaf MUST be the statement key, with alg "SLH-DSA-SHA2-128s", the context of
 the tree, and index 0. The statement key MUST NOT be used for anything but
-statements; an owner that derives its keys from one secret derives the
-statement key under a label of its own, so that it never equals an
-SLH-DSA server key of the same context.
+statements. With ACE-GF {{I-D.wang-acegf-protocol}}, the context is an
+ACE-GF Usage Domain name, and the statement key of the tree for Domain D
+is the SLH-DSA-SHA2-128s key of the Key Anchor Statements Domain (0x07)
+at Index D, so that it is never a key of Domain D itself.
 
 One tree serves one context. Several server names MAY publish the same
 anchor; the first pin ({{first-pin}}) is then taken per name.
@@ -234,11 +235,11 @@ client pins the size together with the root.
 ## Anchor Record
 
 The anchor is published as a TXT record at the underscored name
-"_keyanchor" below the server's name:
+"_ace-anchor" below the server's name:
 
 ~~~
-_keyanchor.example.com. IN TXT
-    "v=ka1; h=sha256; size=321; root=<64 hex digits>"
+_ace-anchor.example.com. IN TXT
+    "v=ace-anchor1; h=sha256; size=321; root=<64 hex digits>"
 ~~~
 
 The fields are separated by "; ", each appears exactly once, no other
@@ -254,12 +255,12 @@ client that holds a pin ignores the anchor records.
 ## Proof Records
 
 Each key in use is published with its inclusion proof as a TXT record at
-"_keyproof" below the server's name. More than one record exists while
+"_ace-proof" below the server's name. More than one record exists while
 keys overlap during a rotation.
 
 ~~~
-_keyproof.example.com. IN TXT
-    "v=kp1; alg=ML-DSA-65; ctx=tls-server; index=0; leaf=64; "
+_ace-proof.example.com. IN TXT
+    "v=ace-proof1; alg=ML-DSA-65; domain=tls-server; index=0; leaf=64; "
     "path=<hex>"
 ~~~
 
@@ -284,7 +285,7 @@ BE8(1) || root || BE64(size) || BE64(seq) || F(context)
 The three parts after the context are the revocations, the
 authorizations, and the optional next anchor; n and m are at most 1024,
 and alg and context are names. The statement key signs these bytes with
-the context string "KEY-ANCHOR-STMT-V1" and hedged signing, as defined in
+the context string "ACE-ANCHOR-STMT-V1" and hedged signing, as defined in
 {{FIPS205}}. root and size name the anchor the statement belongs to, and
 seq is its sequence number.
 
@@ -299,7 +300,7 @@ An owner publishes a statement bundle: the statement files it has signed,
 concatenated, oldest first, starting no later than the statement that
 handed over from the oldest anchor a client may still have pinned. The
 bundle is served at the well-known URI
-`https://<name>/.well-known/key-anchor/statement` {{RFC8615}}.
+`https://<name>/.well-known/ace-anchor/statement` {{RFC8615}}.
 
 Sequence numbers continue across hand-overs: the first statement of a new
 anchor carries a larger seq than the statement that handed over to it. An
@@ -349,7 +350,7 @@ that record. Two ways are defined:
    Web PKI trust anchors, following {{RFC9525}}, also contains the DNS
    name `<label>.<server name>` as a subjectAltName, where label is "ka-"
    followed by the base32 encoding {{RFC4648}} in lower case without
-   padding of SHA-256("KEY-ANCHOR-LABEL-V1" || root || BE64(size)). The
+   padding of SHA-256("ACE-ANCHOR-LABEL-V1" || root || BE64(size)). The
    label MUST match exactly: a wildcard name never stands for it. The
    client MUST require the certificate to be logged in Certificate
    Transparency {{RFC6962}} under its usual policy; a certificate that the
@@ -398,7 +399,7 @@ adds a check and does not replace it.
 # Coexistence with DANE
 
 A server publishes its TLSA records as usual. Clients that do not implement
-this document ignore "_keyanchor" and "_keyproof". Implementations of this
+this document ignore "_ace-anchor" and "_ace-proof". Implementations of this
 document check, in addition to DANE, that the server key is committed or
 authorized under the pinned anchor.
 
@@ -459,14 +460,14 @@ Scoped DNS Node Names" registry {{RFC8552}}:
 
 | RR Type | _NODE NAME | Reference |
 |---|---|---|
-| TXT | _keyanchor | This document |
-| TXT | _keyproof | This document |
+| TXT | _ace-anchor | This document |
+| TXT | _ace-proof | This document |
 
 IANA is asked to register the following in the "Well-Known URIs" registry
 {{RFC8615}}:
 
 URI suffix:
-: key-anchor
+: ace-anchor
 
 Change controller:
 : IETF
@@ -504,13 +505,9 @@ writing, following {{RFC7942}}, and is to be removed before publication.
 The ace-pqc-substrate project {{ACE-SUBSTRATE}} (Apache-2.0) implements
 anchor construction, proofs, statements, pins, the certificate binding, a
 command-line tool, a C library, a WebAssembly module and a prototype
-Firefox extension. It derives all committed keys from one 256-bit secret. It
-predates this document and uses the record names "_ace-anchor" and
-"_ace-proof", the record versions "ace-anchor1" and "ace-proof1", the
-field name "domain" for the context, "ACE-ANCHOR" in place of
-"KEY-ANCHOR" in the domain separation strings, and the well-known path
-"/.well-known/ace-anchor/statement"; it will follow this document's names.
-It has not had an independent security review.
+Firefox extension, with the names and encodings of this document. It
+derives all committed keys from one 256-bit secret. It has not had an
+independent security review.
 
 --- back
 
