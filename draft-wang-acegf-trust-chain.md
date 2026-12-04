@@ -180,7 +180,7 @@ F(x):
 : BE16 of the length of the octet string x, followed by x.
 
 Name:
-: An algorithm name or a context: 1 to 255 octets of printable US-ASCII
+: An algorithm name or a context: 1 to 255 octets of printable ASCII
   (0x21 to 0x7E) other than ";", "=", the quotation mark and the
   backslash. Names are compared octet by octet. A record, statement or pin
   that carries anything else MUST be rejected.
