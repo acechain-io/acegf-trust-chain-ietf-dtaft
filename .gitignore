@@ -18,7 +18,7 @@
 /versioned/
 Gemfile.lock
 archive.json
-draft-wang-acegf-trust-chain.xml
+draft-acelabs-acegf-trust-chain.xml
 package-lock.json
 report.xml
 !requirements.txt

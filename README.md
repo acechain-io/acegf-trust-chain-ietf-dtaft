@@ -4,10 +4,10 @@
 
 This is the working area for the individual Internet-Draft, "ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE".
 
-* [Editor's Copy](https://acechain-io.github.io/acegf-trust-chain-ietf-dtaft/#go.draft-wang-acegf-trust-chain.html)
-* [Datatracker Page](https://datatracker.ietf.org/doc/draft-wang-acegf-trust-chain)
-* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-wang-acegf-trust-chain)
-* [Compare Editor's Copy to Individual Draft](https://acechain-io.github.io/acegf-trust-chain-ietf-dtaft/#go.draft-wang-acegf-trust-chain.diff)
+* [Editor's Copy](https://acechain-io.github.io/acegf-trust-chain-ietf-dtaft/#go.draft-acelabs-acegf-trust-chain.html)
+* [Datatracker Page](https://datatracker.ietf.org/doc/draft-acelabs-acegf-trust-chain)
+* [Individual Draft](https://datatracker.ietf.org/doc/html/draft-acelabs-acegf-trust-chain)
+* [Compare Editor's Copy to Individual Draft](https://acechain-io.github.io/acegf-trust-chain-ietf-dtaft/#go.draft-acelabs-acegf-trust-chain.diff)
 
 
 ## Contributing
@@ -31,6 +31,5 @@ Command line usage requires that you have the necessary software installed.  See
 
 ## Reference Implementation
 
-[ace-pqc-substrate](https://github.com/acechain-io/ace-pqc-substrate) implements the
-mechanism (its record names predate this draft; see the Implementation Status
-section).
+[ace-pqc-toolkit](https://github.com/acechain-io/ace-pqc-toolkit) implements the
+mechanism, with the same names and encodings as this draft.

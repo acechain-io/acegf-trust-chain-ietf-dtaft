@@ -4,7 +4,7 @@ abbrev: "ACE-GF Trust Chain"
 category: exp
 
 ipr: trust200902
-docname: draft-wang-acegf-trust-chain-latest
+docname: draft-acelabs-acegf-trust-chain-latest
 submissiontype: IETF
 number:
 date:
@@ -19,9 +19,8 @@ keyword:
  - key rotation
 author:
  -
-    fullname: Jian Sheng Wang
     organization: ACE Labs
-    email: jason@acechain.io
+    email: contact@acechain.io
 
 normative:
   RFC4648:
@@ -50,7 +49,14 @@ informative:
   RFC9364:
   I-D.ietf-plants-merkle-tree-certs:
   I-D.ietf-tls-trust-anchor-ids:
-  I-D.wang-acegf-protocol:
+  I-D.acelabs-acegf-protocol:
+    title: "ACE-GF: A Generative Framework for Atomic Cryptographic Entities"
+    author:
+      - org: ACE Labs
+    date: 2026-12
+    seriesinfo:
+      Internet-Draft: draft-acelabs-acegf-protocol-00
+    target: https://datatracker.ietf.org/doc/draft-acelabs-acegf-protocol/
   TACK:
     title: "Trust Assertions for Certificate Keys"
     target: https://datatracker.ietf.org/doc/draft-perrin-tls-tack/
@@ -66,9 +72,9 @@ informative:
     date: 2024-08
     seriesinfo:
       FIPS: 204
-  ACE-SUBSTRATE:
-    title: "ace-pqc-substrate"
-    target: https://github.com/acechain-io/ace-pqc-substrate
+  ACE-PQC-TOOLKIT:
+    title: "ace-pqc-toolkit"
+    target: https://github.com/acechain-io/ace-pqc-toolkit
     author:
       org: ACE Labs
     date: 2026
@@ -112,7 +118,7 @@ function only, to the keys it will use. When the owner derives its keys
 deterministically from one secret, it can compute today the public keys it
 will use in the future, for several algorithms and several rotation steps,
 and commit to all of them in a Merkle tree {{RFC9162}}. ACE-GF
-{{I-D.wang-acegf-protocol}} is one such derivation: it derives keys of
+{{I-D.acelabs-acegf-protocol}} is one such derivation: it derives keys of
 many algorithms, including SLH-DSA, from one sealed 256-bit root. This
 document does not depend on how the keys are derived. A client pins the
 32-byte root once, while DNSSEC, or a certificate issued under the Web PKI,
@@ -208,7 +214,7 @@ The owner chooses which keys to commit. It SHOULD commit several indices
 per algorithm, so that routine rotation does not need a statement. The last
 leaf MUST be the statement key, with alg "SLH-DSA-SHA2-128s", the context of
 the tree, and index 0. The statement key MUST NOT be used for anything but
-statements. With ACE-GF {{I-D.wang-acegf-protocol}}, the context is an
+statements. With ACE-GF {{I-D.acelabs-acegf-protocol}}, the context is an
 ACE-GF Usage Domain name, and the statement key of the tree for Domain D
 is the SLH-DSA-SHA2-128s key of the Key Anchor Statements Domain (0x07)
 at Index D, so that it is never a key of Domain D itself.
@@ -388,9 +394,15 @@ To check a server key, a client:
    algorithm in the pin or in the statement.
 4. Accepts the key if the path proves it in the pinned tree or in the tree
    the statement hands over to, or if the statement authorizes it.
-5. On acceptance with a statement, records its sequence number and hash,
-   merges its revocations, and replaces the pinned anchor with the next
-   anchor when the statement names one.
+5. With a statement, records its sequence number and hash, merges its
+   revocations, and replaces the pinned anchor with the next anchor when
+   the statement names one. A client that already holds a pin MUST store
+   the updated pin whether or not it accepts the key: a revocation that
+   arrives together with the revoked key would otherwise be lost, and a
+   later connection that withholds the statement would have that key
+   accepted. A client taking a first pin stores it only when it accepts
+   the key. When a statement fails the checks of step 2, the pin is not
+   changed.
 
 A client MUST NOT accept the statement key as a server key. A client
 SHOULD also perform ordinary DANE validation {{RFC7671}}; this mechanism
@@ -502,7 +514,7 @@ reference. The initial entries are:
 This section records the status of known implementations at the time of
 writing, following {{RFC7942}}, and is to be removed before publication.
 
-The ace-pqc-substrate project {{ACE-SUBSTRATE}} (Apache-2.0) implements
+The ace-pqc-toolkit project {{ACE-PQC-TOOLKIT}} (Apache-2.0) implements
 anchor construction, proofs, statements, pins, the certificate binding, a
 command-line tool, a C library, a WebAssembly module and a prototype
 Firefox extension, with the names and encodings of this document. It
