@@ -2,14 +2,14 @@
 
 
 
-DANE Authentication for Network Clients Everywhere            J. S. Wang
-Internet-Draft                                                  ACE Labs
-Intended status: Experimental                            4 December 2026
+DANE Authentication for Network Clients Everywhere              ACE Labs
+Internet-Draft                                           4 December 2026
+Intended status: Experimental                                           
 Expires: 7 June 2027
 
 
      ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE
-                  draft-wang-acegf-trust-chain-latest
+                 draft-acelabs-acegf-trust-chain-latest
 
 Abstract
 
@@ -126,15 +126,15 @@ Table of Contents
    its keys deterministically from one secret, it can compute today the
    public keys it will use in the future, for several algorithms and
    several rotation steps, and commit to all of them in a Merkle tree
-   [RFC9162].  ACE-GF [I-D.wang-acegf-protocol] is one such derivation:
-   it derives keys of many algorithms, including SLH-DSA, from one
-   sealed 256-bit root.  This document does not depend on how the keys
-   are derived.  A client pins the 32-byte root once, while DNSSEC, or a
-   certificate issued under the Web PKI, is still trustworthy.
-   Afterwards a server key is accepted only with an inclusion proof to
-   the pinned root.  A forged TLSA record does not help an attacker,
-   because it cannot produce an inclusion proof for its own key without
-   a second preimage of the hash function.
+   [RFC9162].  ACE-GF [I-D.acelabs-acegf-protocol] is one such
+   derivation: it derives keys of many algorithms, including SLH-DSA,
+   from one sealed 256-bit root.  This document does not depend on how
+   the keys are derived.  A client pins the 32-byte root once, while
+   DNSSEC, or a certificate issued under the Web PKI, is still
+   trustworthy.  Afterwards a server key is accepted only with an
+   inclusion proof to the pinned root.  A forged TLSA record does not
+   help an attacker, because it cannot produce an inclusion proof for
+   its own key without a second preimage of the hash function.
 
    One leaf of the tree is an SLH-DSA [FIPS205] public key.  Statements
    signed with it revoke committed keys, authorize keys outside the tree
@@ -226,7 +226,7 @@ Table of Contents
    statement.  The last leaf MUST be the statement key, with alg "SLH-
    DSA-SHA2-128s", the context of the tree, and index 0.  The statement
    key MUST NOT be used for anything but statements.  With ACE-GF
-   [I-D.wang-acegf-protocol], the context is an ACE-GF Usage Domain
+   [I-D.acelabs-acegf-protocol], the context is an ACE-GF Usage Domain
    name, and the statement key of the tree for Domain D is the SLH-DSA-
    SHA2-128s key of the Key Anchor Statements Domain (0x07) at Index D,
    so that it is never a key of Domain D itself.
@@ -415,9 +415,15 @@ _ace-proof.example.com. IN TXT
        the tree the statement hands over to, or if the statement
        authorizes it.
 
-   5.  On acceptance with a statement, records its sequence number and
-       hash, merges its revocations, and replaces the pinned anchor with
-       the next anchor when the statement names one.
+   5.  With a statement, records its sequence number and hash, merges
+       its revocations, and replaces the pinned anchor with the next
+       anchor when the statement names one.  A client that already holds
+       a pin MUST store the updated pin whether or not it accepts the
+       key: a revocation that arrives together with the revoked key
+       would otherwise be lost, and a later connection that withholds
+       the statement would have that key accepted.  A client taking a
+       first pin stores it only when it accepts the key.  When a
+       statement fails the checks of step 2, the pin is not changed.
 
    A client MUST NOT accept the statement key as a server key.  A client
    SHOULD also perform ordinary DANE validation [RFC7671]; this
@@ -548,7 +554,7 @@ _ace-proof.example.com. IN TXT
    of writing, following [RFC7942], and is to be removed before
    publication.
 
-   The ace-pqc-substrate project [ACE-SUBSTRATE] (Apache-2.0) implements
+   The ace-pqc-toolkit project [ACE-PQC-TOOLKIT] (Apache-2.0) implements
    anchor construction, proofs, statements, pins, the certificate
    binding, a command-line tool, a C library, a WebAssembly module and a
    prototype Firefox extension, with the names and encodings of this
@@ -611,13 +617,20 @@ _ace-proof.example.com. IN TXT
 
 11.2.  Informative References
 
-   [ACE-SUBSTRATE]
-              ACE Labs, "ace-pqc-substrate", 2026,
-              <https://github.com/acechain-io/ace-pqc-substrate>.
+   [ACE-PQC-TOOLKIT]
+              ACE Labs, "ace-pqc-toolkit", 2026,
+              <https://github.com/acechain-io/ace-pqc-toolkit>.
 
    [FIPS204]  National Institute of Standards and Technology, "Module-
               Lattice-Based Digital Signature Standard", FIPS 204,
               August 2024, <https://doi.org/10.6028/NIST.FIPS.204>.
+
+   [I-D.acelabs-acegf-protocol]
+              ACE Labs, "ACE-GF: A Generative Framework for Atomic
+              Cryptographic Entities", Work in Progress, Internet-Draft,
+              draft-acelabs-acegf-protocol-00, December 2026,
+              <https://datatracker.ietf.org/doc/draft-acelabs-acegf-
+              protocol/>.
 
    [I-D.ietf-plants-merkle-tree-certs]
               Benjamin, D., O'Brien, D., Westerbaan, B., Valenta, L.,
@@ -633,13 +646,6 @@ _ace-proof.example.com. IN TXT
               Draft, draft-ietf-tls-trust-anchor-ids-08, 2 December
               2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
               tls-trust-anchor-ids-08>.
-
-   [I-D.wang-acegf-protocol]
-              Wang, J. S., "ACE-GF: A Generative Framework for Atomic
-              Cryptographic Entities", Work in Progress, Internet-Draft,
-              draft-wang-acegf-protocol-02, 3 December 2026,
-              <https://datatracker.ietf.org/doc/html/draft-wang-acegf-
-              protocol-02>.
 
    [RFC6962]  Laurie, B., Langley, A., and E. Kasper, "Certificate
               Transparency", RFC 6962, DOI 10.17487/RFC6962, June 2013,
@@ -677,6 +683,5 @@ Acknowledgments
 
 Author's Address
 
-   Jian Sheng Wang
    ACE Labs
-   Email: jason@acechain.io
+   Email: contact@acechain.io

@@ -5,7 +5,7 @@
 <meta content="Common,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
 <title>ACE-GF Trust Chain: Hash-Based Key Commitment Anchors for DANE</title>
-<meta content="Jian Sheng Wang" name="author">
+<meta content="ACE Labs" name="author">
 <meta content="
        DANE binds a TLS server key to a domain name through a DNSSEC-signed TLSA
 record. DNSSEC itself still relies on classical signatures, so an attacker
@@ -27,7 +27,7 @@ certificate for the first pin.
 <meta content="post-quantum" name="keyword">
 <meta content="Merkle tree" name="keyword">
 <meta content="key rotation" name="keyword">
-<meta content="draft-wang-acegf-trust-chain-latest" name="ietf.draft">
+<meta content="draft-acelabs-acegf-trust-chain-latest" name="ietf.draft">
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
@@ -43,7 +43,7 @@ certificate for the first pin.
     requests 2.34.2
     wcwidth 0.9.6
 -->
-<link href="draft-wang-acegf-trust-chain.xml" rel="alternate" type="application/rfc+xml">
+<link href="draft-acelabs-acegf-trust-chain.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
 <style type="text/css">@font-face {
   font-family: 'Lora';
@@ -1060,7 +1060,7 @@ svg {
 <td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
-<td class="left">Wang</td>
+<td class="left"></td>
 <td class="center">Expires 7 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
@@ -1071,7 +1071,7 @@ svg {
 <dt class="label-workgroup">Workgroup:</dt>
 <dd class="workgroup">DANE Authentication for Network Clients Everywhere</dd>
 <dt class="label-internet-draft">Internet-Draft:</dt>
-<dd class="internet-draft">draft-wang-acegf-trust-chain-latest</dd>
+<dd class="internet-draft">draft-acelabs-acegf-trust-chain-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
 <time datetime="2026-12-04" class="published">4 December 2026</time>
@@ -1083,8 +1083,7 @@ svg {
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
-      <div class="author-name">J. S. Wang</div>
-<div class="org">ACE Labs</div>
+      <div class="org">ACE Labs</div>
 </div>
 </dd>
 </dl>
@@ -1306,7 +1305,7 @@ function only, to the keys it will use. When the owner derives its keys
 deterministically from one secret, it can compute today the public keys it
 will use in the future, for several algorithms and several rotation steps,
 and commit to all of them in a Merkle tree <span>[<a href="#RFC9162" class="cite xref">RFC9162</a>]</span>. ACE-GF
-<span>[<a href="#I-D.wang-acegf-protocol" class="cite xref">I-D.wang-acegf-protocol</a>]</span> is one such derivation: it derives keys of
+<span>[<a href="#I-D.acelabs-acegf-protocol" class="cite xref">I-D.acelabs-acegf-protocol</a>]</span> is one such derivation: it derives keys of
 many algorithms, including SLH-DSA, from one sealed 256-bit root. This
 document does not depend on how the keys are derived. A client pins the
 32-byte root once, while DNSSEC, or a certificate issued under the Web PKI,
@@ -1437,7 +1436,7 @@ uncompressed point of 65 octets; "P-256" denotes ECDSA with SHA-256.<a href="#se
 per algorithm, so that routine rotation does not need a statement. The last
 leaf <span class="bcp14">MUST</span> be the statement key, with alg "SLH-DSA-SHA2-128s", the context of
 the tree, and index 0. The statement key <span class="bcp14">MUST NOT</span> be used for anything but
-statements. With ACE-GF <span>[<a href="#I-D.wang-acegf-protocol" class="cite xref">I-D.wang-acegf-protocol</a>]</span>, the context is an
+statements. With ACE-GF <span>[<a href="#I-D.acelabs-acegf-protocol" class="cite xref">I-D.acelabs-acegf-protocol</a>]</span>, the context is an
 ACE-GF Usage Domain name, and the statement key of the tree for Domain D
 is the SLH-DSA-SHA2-128s key of the Key Anchor Statements Domain (0x07)
 at Index D, so that it is never a key of Domain D itself.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
@@ -1681,9 +1680,15 @@ algorithm in the pin or in the statement.<a href="#section-6.3-2.3.1" class="pil
 the statement hands over to, or if the statement authorizes it.<a href="#section-6.3-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.3-2.5">
-            <p id="section-6.3-2.5.1">On acceptance with a statement, records its sequence number and hash,
-merges its revocations, and replaces the pinned anchor with the next
-anchor when the statement names one.<a href="#section-6.3-2.5.1" class="pilcrow">¶</a></p>
+            <p id="section-6.3-2.5.1">With a statement, records its sequence number and hash, merges its
+revocations, and replaces the pinned anchor with the next anchor when
+the statement names one. A client that already holds a pin <span class="bcp14">MUST</span> store
+the updated pin whether or not it accepts the key: a revocation that
+arrives together with the revoked key would otherwise be lost, and a
+later connection that withholds the statement would have that key
+accepted. A client taking a first pin stores it only when it accepts
+the key. When a statement fails the checks of step 2, the pin is not
+changed.<a href="#section-6.3-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-6.3-3">A client <span class="bcp14">MUST NOT</span> accept the statement key as a server key. A client
@@ -1907,7 +1912,7 @@ reference. The initial entries are:<a href="#section-9.1-1" class="pilcrow">¶</
       </h2>
 <p id="section-10-1">This section records the status of known implementations at the time of
 writing, following <span>[<a href="#RFC7942" class="cite xref">RFC7942</a>]</span>, and is to be removed before publication.<a href="#section-10-1" class="pilcrow">¶</a></p>
-<p id="section-10-2">The ace-pqc-substrate project <span>[<a href="#ACE-SUBSTRATE" class="cite xref">ACE-SUBSTRATE</a>]</span> (Apache-2.0) implements
+<p id="section-10-2">The ace-pqc-toolkit project <span>[<a href="#ACE-PQC-TOOLKIT" class="cite xref">ACE-PQC-TOOLKIT</a>]</span> (Apache-2.0) implements
 anchor construction, proofs, statements, pins, the certificate binding, a
 command-line tool, a C library, a WebAssembly module and a prototype
 Firefox extension, with the names and encodings of this document. It
@@ -1979,13 +1984,17 @@ independent security review.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <a href="#section-11.2" class="section-number selfRef">11.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
-<dt id="ACE-SUBSTRATE">[ACE-SUBSTRATE]</dt>
+<dt id="ACE-PQC-TOOLKIT">[ACE-PQC-TOOLKIT]</dt>
         <dd>
-<span class="refAuthor">ACE Labs</span>, <span class="refTitle">"ace-pqc-substrate"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/acechain-io/ace-pqc-substrate">https://github.com/acechain-io/ace-pqc-substrate</a>&gt;</span>. </dd>
+<span class="refAuthor">ACE Labs</span>, <span class="refTitle">"ace-pqc-toolkit"</span>, <time datetime="2026" class="refDate">2026</time>, <span>&lt;<a href="https://github.com/acechain-io/ace-pqc-toolkit">https://github.com/acechain-io/ace-pqc-toolkit</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="FIPS204">[FIPS204]</dt>
         <dd>
 <span class="refAuthor">National Institute of Standards and Technology</span>, <span class="refTitle">"Module-Lattice-Based Digital Signature Standard"</span>, <span class="seriesInfo">FIPS 204</span>, <time datetime="2024-08" class="refDate">August 2024</time>, <span>&lt;<a href="https://doi.org/10.6028/NIST.FIPS.204">https://doi.org/10.6028/NIST.FIPS.204</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="I-D.acelabs-acegf-protocol">[I-D.acelabs-acegf-protocol]</dt>
+        <dd>
+<span class="refAuthor">ACE Labs</span>, <span class="refTitle">"ACE-GF: A Generative Framework for Atomic Cryptographic Entities"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-acelabs-acegf-protocol-00</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-acelabs-acegf-protocol/">https://datatracker.ietf.org/doc/draft-acelabs-acegf-protocol/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.ietf-plants-merkle-tree-certs">[I-D.ietf-plants-merkle-tree-certs]</dt>
         <dd>
@@ -1994,10 +2003,6 @@ independent security review.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <dt id="I-D.ietf-tls-trust-anchor-ids">[I-D.ietf-tls-trust-anchor-ids]</dt>
         <dd>
 <span class="refAuthor">Beck, B.</span>, <span class="refAuthor">Benjamin, D.</span>, <span class="refAuthor">O'Brien, D.</span>, and <span class="refAuthor">K. Nekritz</span>, <span class="refTitle">"TLS Trust Anchor Identifiers"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-tls-trust-anchor-ids-08</span>, <time datetime="2026-12-02" class="refDate">2 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08">https://datatracker.ietf.org/doc/html/draft-ietf-tls-trust-anchor-ids-08</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.wang-acegf-protocol">[I-D.wang-acegf-protocol]</dt>
-        <dd>
-<span class="refAuthor">Wang, J. S.</span>, <span class="refTitle">"ACE-GF: A Generative Framework for Atomic Cryptographic Entities"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-wang-acegf-protocol-02</span>, <time datetime="2026-12-03" class="refDate">3 December 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-wang-acegf-protocol-02">https://datatracker.ietf.org/doc/html/draft-wang-acegf-protocol-02</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6962">[RFC6962]</dt>
         <dd>
@@ -2046,11 +2051,10 @@ independent security review.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>
 <address class="vcard">
-        <div dir="auto" class="left"><span class="fn nameRole">Jian Sheng Wang</span></div>
-<div dir="auto" class="left"><span class="org">ACE Labs</span></div>
+        <div dir="auto" class="left"><span class="org">ACE Labs</span></div>
 <div class="email">
 <span>Email:</span>
-<a href="mailto:jason@acechain.io" class="email">jason@acechain.io</a>
+<a href="mailto:contact@acechain.io" class="email">contact@acechain.io</a>
 </div>
 </address>
 </section>
